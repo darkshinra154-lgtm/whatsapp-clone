@@ -28,7 +28,7 @@ Install a current LTS release of [Node.js](https://nodejs.org/). npm is included
 ### Install and run
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/SajjadZd/whatsapp-clone.git
 cd whatsapp-clone
 npm install
 npm start
