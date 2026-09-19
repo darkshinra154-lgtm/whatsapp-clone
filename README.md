@@ -1,70 +1,77 @@
-# Getting Started with Create React App
+# WhatsApp Landing Page Clone
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A polished, front-end recreation of the WhatsApp marketing landing page. Built as a React learning project, it pairs the familiar WhatsApp-inspired visual language with reusable page sections, responsive-minded Tailwind utilities, and a small interactive feature menu.
 
-## Available Scripts
+> **Unofficial project.** This repository is not affiliated with, endorsed by, or maintained by WhatsApp or Meta. WhatsApp names, logos, and externally hosted visual assets belong to their respective owners.
 
-In the project directory, you can run:
+## Highlights
 
-### `npm start`
+- A full landing-page experience: navigation, hero, feature storytelling, calls, groups, privacy, expression, business, and footer.
+- Fixed top navigation with hover states and a toggleable **Features** panel.
+- Carefully composed visual sections using Tailwind CSS utility classes.
+- Iconography provided by `react-icons`.
+- Accessible image `alt` text throughout the primary page content.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Built with
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- [React 18](https://react.dev/)
+- [Create React App](https://create-react-app.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [React Icons](https://react-icons.github.io/react-icons/)
 
-### `npm test`
+## Getting started
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Prerequisites
 
-### `npm run build`
+Install a current LTS release of [Node.js](https://nodejs.org/). npm is included with Node.js.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Install and run
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+git clone <your-repository-url>
+cd whatsapp-clone
+npm install
+npm start
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The development server opens at [http://localhost:3000](http://localhost:3000). Changes to files in `src/` reload automatically.
 
-### `npm run eject`
+## Available scripts
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Starts the local development server. |
+| `npm test` | Runs the test suite in interactive watch mode. |
+| `npm run build` | Creates an optimized production build in `build/`. |
+| `npm run eject` | Exposes the Create React App configuration. This cannot be undone. |
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```text
+src/
+├── components/
+│   ├── navbar.js              # Navigation and Features-panel interaction
+│   ├── msgprivateComp.js      # Hero / private-messaging section
+│   ├── usersconversation.js   # Introductory conversation section
+│   ├── interfaceComp.js       # Feature and product storytelling sections
+│   └── infoCompp.js           # Footer
+├── pages/
+│   └── landingpg.js           # Composes the landing page
+├── App.js                     # Application entry component
+└── index.css                  # Tailwind directives
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Customization
 
-## Learn More
+- **Content:** Update the copy in the component files under `src/components/`.
+- **Styling:** Tailwind’s content paths and theme extension point live in `tailwind.config.js`.
+- **Sections:** Add, remove, or reorder landing-page blocks in `src/pages/landingpg.js`.
+- **Images:** The current design uses images served from WhatsApp domains. For a standalone deployment, replace them with assets you have permission to use and preferably host them locally in `public/`.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Notes
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+This project is front-end only: it does not implement authentication, real-time messaging, calls, encryption, or a backend service. Its purpose is to explore layout composition and interaction design in React.
 
-### Code Splitting
+## License
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+No license file is currently included. Add a license before redistributing or accepting contributions.
