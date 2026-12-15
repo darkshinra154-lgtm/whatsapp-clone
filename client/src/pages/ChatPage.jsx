@@ -62,10 +62,7 @@ function EmptyChat() {
       <p className="flex items-center gap-1.5 text-[13px] text-ink-2">
         <Lock size={13} /> Your personal messages are encrypted end-to-end
       </p>
-      <p className="absolute bottom-6 flex items-center gap-1.5 text-xs text-ink-2">
-        <span className={`h-2 w-2 rounded-full ${connected ? 'bg-accent' : 'bg-amber-400'}`} />
-        {connected ? 'Connected' : 'Connecting to server…'}
-      </p>
+      <p className="absolute bottom-6 text-xs text-ink-2">{connected ? '🟢 Connected' : '🟠 Connecting to server…'}</p>
     </div>
   );
 }
