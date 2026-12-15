@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  server:
+    name: Server tests (real MongoDB)
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: server
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/chatly_test
+      JWT_SECRET: ci-only-test-secret-ci-only-test-secret-1234
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: "Seed demo accounts with the README command (run twice: create, then reset)"
+        working-directory: .
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/chatly_seedcheck
+        run: |
+          npm run seed -- --password=FirstPass123
+          npm run seed -- --password=SecondPass456
+          cd server && node -e "
+            const mongoose = require('mongoose'); const bcrypt = require('bcryptjs');
+            (async () => {
+              await mongoose.connect(process.env.MONGODB_URI);
+              const u = await mongoose.connection.db.collection('users').findOne({ email: 'ali@example.com' });
+              const ok = u && await bcrypt.compare('SecondPass456', u.passwordHash);
+              console.log(ok ? 'seed password check: OK' : 'seed password check: FAILED');
+              await mongoose.disconnect(); process.exit(ok ? 0 : 1);
+            })();"
+
+  client:
+    name: Client lint, tests & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  e2e-dev:
+    name: "Two users chat via npm run dev (${{ matrix.os }})"
+    needs: server
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start MongoDB (Linux)
+        if: runner.os == 'Linux'
+        run: docker run -d -p 27017:27017 --name mongo mongo:7
+      - name: Start MongoDB (Windows, preinstalled service)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Service -Name MongoDB -StartupType Manual
+          Start-Service MongoDB
+          Get-Service MongoDB
+      - name: Install exactly like the README (npm run install:all)
+        run: npm run install:all
+      - name: Create server/.env from the example, like the README
+        shell: bash
+        run: |
+          cp server/.env.example server/.env
+          sed -i.bak "s/^JWT_SECRET=.*/JWT_SECRET=$(node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")/" server/.env
+      - name: Start the app with npm run dev
+        shell: bash
+        run: |
+          nohup npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:5173/api/health >/dev/null && break; sleep 2; done
+          curl -sf http://localhost:5173/api/health
+      - name: Two separate browsers register and chat
+        shell: bash
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install chromium
+          python e2e/two_users_chat.py
+      - name: Show app log
+        if: always()
+        shell: bash
+        run: tail -n 80 dev.log || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-failure-${{ matrix.os }}
+          path: e2e-failure-*.png
