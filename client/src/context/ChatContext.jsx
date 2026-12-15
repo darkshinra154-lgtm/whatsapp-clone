@@ -264,16 +264,37 @@ export function ChatProvider({ children }) {
     [socket]
   );
 
+  /** Applies a server delete payload ({conversationId, messageId, scope}) to the local state. */
+  const applyDelete = useCallback((res) => {
+    setMessages((prev) => {
+      const page = prev[res.conversationId];
+      if (!page) return prev;
+      const items = res.scope === 'me' ? page.items.filter((m) => m.id !== res.messageId) : patchItem(page.items, res.messageId, { deleted: true, text: '', media: null, reactions: [] });
+      return { ...prev, [res.conversationId]: { ...page, items } };
+    });
+    setConversations((prev) => {
+      const c = prev[res.conversationId];
+      if (!c || c.lastMessage?.id !== res.messageId) return prev;
+      return { ...prev, [res.conversationId]: { ...c, lastMessage: { ...c.lastMessage, deleted: true, text: '', media: null } } };
+    });
+    return res;
+  }, []);
+
   const editMessage = useCallback(
     async (msg, text) => {
       const res = await new Promise((resolve, reject) =>
         socket.timeout(15000).emit('message:edit', { messageId: msg.id, text }, (err, r) => (err || !r?.ok ? reject(new Error(r?.error || 'Edit failed')) : resolve(r)))
       );
+      const patch = { text: res.text, editedAt: res.editedAt };
       setMessages((prev) => {
-        const page = prev[msg.conversationId];
-        return page ? { ...prev, [msg.conversationId]: { ...page, items: patchItem(page.items, msg.id, { ...res.message, pending: false }) } } : prev;
+        const page = prev[res.conversationId];
+        return page ? { ...prev, [res.conversationId]: { ...page, items: patchItem(page.items, res.messageId, patch) } } : prev;
       });
-      return res.message;
+      setConversations((prev) => {
+        const c = prev[res.conversationId];
+        return c?.lastMessage?.id === res.messageId ? { ...prev, [res.conversationId]: { ...c, lastMessage: { ...c.lastMessage, ...patch } } } : prev;
+      });
+      return res;
     },
     [socket]
   );
@@ -283,13 +304,9 @@ export function ChatProvider({ children }) {
       const res = await new Promise((resolve, reject) =>
         socket.timeout(15000).emit('message:delete', { messageId: msg.id, scope }, (err, r) => (err || !r?.ok ? reject(new Error(r?.error || 'Delete failed')) : resolve(r)))
       );
-      setMessages((prev) => {
-        const page = prev[msg.conversationId];
-        return page ? { ...prev, [msg.conversationId]: { ...page, items: patchItem(page.items, msg.id, { ...res.message }) } } : prev;
-      });
-      return res.message;
+      return applyDelete(res);
     },
-    [socket]
+    [applyDelete, socket]
   );
 
   const react = useCallback(
@@ -298,10 +315,10 @@ export function ChatProvider({ children }) {
         socket.timeout(15000).emit('message:reaction', { messageId: msg.id, emoji }, (err, r) => (err || !r?.ok ? reject(new Error(r?.error || 'Reaction failed')) : resolve(r)))
       );
       setMessages((prev) => {
-        const page = prev[msg.conversationId];
-        return page ? { ...prev, [msg.conversationId]: { ...page, items: patchItem(page.items, msg.id, { ...res.message }) } } : prev;
+        const page = prev[res.conversationId];
+        return page ? { ...prev, [res.conversationId]: { ...page, items: patchItem(page.items, res.messageId, { reactions: res.reactions }) } } : prev;
       });
-      return res.message;
+      return res;
     },
     [socket]
   );
@@ -379,11 +396,14 @@ export function ChatProvider({ children }) {
     [upsertConversation]
   );
 
+
   /* --------------------------- socket events --------------------------- */
-  // New message from anyone (including me on another device)
-  useSocketEvent('message:new', (payload) => {
-    const { message, clientId } = payload || {};
-    if (!message) return;
+  // New message from anyone (including me on another device). The server emits
+  // the serialized message directly (with an optional clientId).
+  useSocketEvent('message:new', (raw) => {
+    const message = raw?.message || raw;
+    const clientId = raw?.clientId;
+    if (!message?.id) return;
     const conversationId = message.conversationId;
     // A conversation created after our list loaded (e.g. someone started a new chat
     // with us) is unknown: fetch it so the row appears in the list.
@@ -432,35 +452,29 @@ export function ChatProvider({ children }) {
   useSocketEvent('message:delivered', ({ conversationId, updates }) => applyUpdates(conversationId, updates));
   useSocketEvent('message:read', ({ conversationId, updates }) => applyUpdates(conversationId, updates));
 
-  useSocketEvent('message:edit', (message) => {
-    if (!message?.id) return;
+  useSocketEvent('message:edit', (res) => {
+    if (!res?.messageId) return;
+    const patch = { text: res.text, editedAt: res.editedAt };
     setMessages((prev) => {
-      const page = prev[message.conversationId];
-      return page ? { ...prev, [message.conversationId]: { ...page, items: patchItem(page.items, message.id, message) } } : prev;
+      const page = prev[res.conversationId];
+      return page ? { ...prev, [res.conversationId]: { ...page, items: patchItem(page.items, res.messageId, patch) } } : prev;
     });
     setConversations((prev) => {
-      const c = prev[message.conversationId];
-      return c?.lastMessage?.id === message.id ? { ...prev, [message.conversationId]: { ...c, lastMessage: message } } : prev;
+      const c = prev[res.conversationId];
+      return c?.lastMessage?.id === res.messageId ? { ...prev, [res.conversationId]: { ...c, lastMessage: { ...c.lastMessage, ...patch } } } : prev;
     });
   });
 
-  useSocketEvent('message:delete', (message) => {
-    if (!message?.id) return;
-    setMessages((prev) => {
-      const page = prev[message.conversationId];
-      return page ? { ...prev, [message.conversationId]: { ...page, items: patchItem(page.items, message.id, message) } } : prev;
-    });
-    setConversations((prev) => {
-      const c = prev[message.conversationId];
-      return c?.lastMessage?.id === message.id ? { ...prev, [message.conversationId]: { ...c, lastMessage: message } } : prev;
-    });
+  useSocketEvent('message:delete', (res) => {
+    if (!res?.messageId) return;
+    applyDelete(res);
   });
 
-  useSocketEvent('message:reaction', (message) => {
-    if (!message?.id) return;
+  useSocketEvent('message:reaction', (res) => {
+    if (!res?.messageId) return;
     setMessages((prev) => {
-      const page = prev[message.conversationId];
-      return page ? { ...prev, [message.conversationId]: { ...page, items: patchItem(page.items, message.id, { reactions: message.reactions }) } } : prev;
+      const page = prev[res.conversationId];
+      return page ? { ...prev, [res.conversationId]: { ...page, items: patchItem(page.items, res.messageId, { reactions: res.reactions }) } } : prev;
     });
   });
 
