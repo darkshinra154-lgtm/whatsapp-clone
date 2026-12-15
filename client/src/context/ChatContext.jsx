@@ -98,12 +98,11 @@ export function ChatProvider({ children }) {
       setActiveId(conversationId);
       setInfoOpen(false);
       setJump(null);
-      upsertConversation({ id: conversationId }); // placeholder until the full object arrives
       try {
         const r = await conversationApi.get(conversationId);
         upsertConversation(r.conversation);
       } catch {
-        /* keep placeholder */
+        /* conversation stays as it is; the UI shows the loading pane */
       }
       socket?.emit('conversation:join', { conversationId });
       if (!messages[conversationId]) {
@@ -357,6 +356,18 @@ export function ChatProvider({ children }) {
     [socket]
   );
 
+  const startPrivateChat = useCallback(
+    async (userId) => {
+      const r = await conversationApi.openPrivate(userId);
+      if (r?.conversation) upsertConversation(r.conversation);
+      await openChat(r.conversation.id);
+      return r.conversation;
+    },
+    [openChat, upsertConversation]
+  );
+
+  const clearJump = useCallback(() => setJump(null), []);
+
   const chatAction = useCallback(
     async (conversationId, action, extra = {}) => {
       const r = await conversationApi.action(conversationId, action, extra);
@@ -551,6 +562,9 @@ export function ChatProvider({ children }) {
       closeChat,
       fetchConversation,
       removeConversation,
+      upsertConversation,
+      startPrivateChat,
+      clearJump,
       sendText,
       sendMedia,
       sendTyping,
@@ -580,6 +594,9 @@ export function ChatProvider({ children }) {
       closeChat,
       fetchConversation,
       removeConversation,
+      upsertConversation,
+      startPrivateChat,
+      clearJump,
       sendText,
       sendMedia,
       sendTyping,
