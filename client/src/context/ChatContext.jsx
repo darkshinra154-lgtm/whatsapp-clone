@@ -23,6 +23,8 @@ export function ChatProvider({ children }) {
   const [loaded, setLoaded] = useState(false);
   const activeRef = useRef(null);
   activeRef.current = activeId;
+  const conversationsRef = useRef({});
+  conversationsRef.current = conversations;
 
   /* ------------------------------ loading ------------------------------ */
   useEffect(() => {
@@ -383,6 +385,11 @@ export function ChatProvider({ children }) {
     const { message, clientId } = payload || {};
     if (!message) return;
     const conversationId = message.conversationId;
+    // A conversation created after our list loaded (e.g. someone started a new chat
+    // with us) is unknown: fetch it so the row appears in the list.
+    if (!conversationsRef.current[conversationId]) {
+      conversationApi.get(conversationId).then((r) => upsertConversation(r.conversation)).catch(() => {});
+    }
     setMessages((prev) => {
       const page = prev[conversationId];
       if (!page) return prev; // history not loaded yet; it will arrive via fetchPage
