@@ -10,6 +10,7 @@ const PC_CONFIG_FALLBACK = { iceServers: [{ urls: ['stun:stun.l.google.com:19302
 export function CallProvider({ children }) {
   const { socket } = useSocket();
   const { user } = useAuth();
+  const userId = user?.id;
   const [call, setCall] = useState({ status: 'idle' });
   const [localStream, setLocalStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
@@ -73,7 +74,7 @@ export function CallProvider({ children }) {
   const startCall = useCallback(
     async (conversation, type) => {
       if (callRef.current.status !== 'idle' && callRef.current.status !== 'ended') return;
-      const peer = conversation.type === 'private' ? conversation.participants.find((p) => p.id !== user.id) : null;
+      const peer = conversation.type === 'private' ? conversation.participants.find((p) => p.id !== userId) : null;
       patch({ status: 'preparing', type, conversation, conversationId: conversation.id, peer, muted: false, cameraOff: false, remoteMedia: null });
       try {
         await getMedia(type);
@@ -88,7 +89,7 @@ export function CallProvider({ children }) {
         setTimeout(() => setCall({ status: 'idle' }), 2500);
       }
     },
-    [cleanup, createPeer, getMedia, patch, socket, user.id]
+    [cleanup, createPeer, getMedia, patch, socket, userId]
   );
 
   /* ------------------------------ incoming ------------------------------ */
@@ -181,7 +182,7 @@ export function CallProvider({ children }) {
   });
 
   useSocketEvent('call:media-state', ({ audio, video, from }) => {
-    if (from === user?.id) return;
+    if (from === userId) return;
     patch({ remoteMedia: { audio, video } });
   });
 
