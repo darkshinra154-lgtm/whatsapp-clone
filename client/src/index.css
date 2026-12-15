@@ -1,0 +1,235 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Chatly design tokens – matched 1:1 to the WhatsApp palette.
+   Light values follow whatsapp.com/web light theme, dark values follow the
+   official dark theme (#0b141a / #111b21 / #202c33 / #2a3942).
+--------------------------------------------------------------------------- */
+:root {
+  --wa-app: #efeae2;            /* chat wallpaper area */
+  --wa-panel: #ffffff;          /* sidebar / list background */
+  --wa-panel-2: #f0f2f5;        /* header + composer bars */
+  --wa-hover: #f5f6f6;
+  --wa-active: #f0f2f5;         /* selected list row */
+  --wa-line: #e9edef;
+  --wa-ink: #111b21;
+  --wa-ink-2: #667781;
+  --wa-icon: #54656f;
+  --wa-brand: #00a884;
+  --wa-brand-dark: #008069;
+  --wa-accent: #25d366;
+  --wa-tick: #53bdeb;
+  --wa-danger: #d93025;
+  --wa-bubble-out: #d9fdd3;
+  --wa-bubble-in: #ffffff;
+  --wa-quote: #f0f2f5;
+  --wa-system: #ffeecd;
+  --wa-system-ink: #54656f;
+  --wa-input: #ffffff;
+  --wa-primary: #008069;
+}
+
+.dark {
+  --wa-app: #0b141a;
+  --wa-panel: #111b21;
+  --wa-panel-2: #202c33;
+  --wa-hover: #202c33;
+  --wa-active: #2a3942;
+  --wa-line: #222d34;
+  --wa-ink: #e9edef;
+  --wa-ink-2: #8696a0;
+  --wa-icon: #aebac1;
+  --wa-brand: #00a884;
+  --wa-brand-dark: #00c298;
+  --wa-accent: #25d366;
+  --wa-tick: #53bdeb;
+  --wa-danger: #f15c6d;
+  --wa-bubble-out: #005c4b;
+  --wa-bubble-in: #202c33;
+  --wa-quote: #1d282f;
+  --wa-system: #182229;
+  --wa-system-ink: #8696a0;
+  --wa-input: #2a3942;
+  --wa-primary: #00a884;
+}
+
+@theme inline {
+  --color-app: var(--wa-app);
+  --color-panel: var(--wa-panel);
+  --color-panel-2: var(--wa-panel-2);
+  --color-hover: var(--wa-hover);
+  --color-active: var(--wa-active);
+  --color-line: var(--wa-line);
+  --color-ink: var(--wa-ink);
+  --color-ink-2: var(--wa-ink-2);
+  --color-icon: var(--wa-icon);
+  --color-brand: var(--wa-brand);
+  --color-brand-dark: var(--wa-brand-dark);
+  --color-accent: var(--wa-accent);
+  --color-tick: var(--wa-tick);
+  --color-danger: var(--wa-danger);
+  --color-bubble-out: var(--wa-bubble-out);
+  --color-bubble-in: var(--wa-bubble-in);
+  --color-quote: var(--wa-quote);
+  --color-system: var(--wa-system);
+  --color-system-ink: var(--wa-system-ink);
+  --color-input: var(--wa-input);
+  --color-primary: var(--wa-primary);
+
+  --animate-fade-in: fade-in 0.15s ease-out both;
+  --animate-slide-up: slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pulse-ring: pulse-ring 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-highlight: highlight 1.6s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+  70% { box-shadow: 0 0 0 22px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+@keyframes highlight {
+  0%, 40% { background-color: color-mix(in srgb, var(--wa-tick) 22%, transparent); }
+  100% { background-color: transparent; }
+}
+
+@utility safe-bottom {
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+@utility no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@utility msg-highlight {
+  animation: var(--animate-highlight);
+}
+
+/* ------------------------------- base ----------------------------------- */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Helvetica, 'Helvetica Neue', Arial, system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--wa-ink);
+  background: var(--wa-panel);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(0, 168, 132, 0.3);
+}
+
+/* WhatsApp-style thin scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+.dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+.dark *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* --------------------------- chat wallpapers ----------------------------- */
+/* The default wallpaper mimics the WhatsApp doodle wallpaper with a soft
+   repeating dot pattern (no copyrighted assets). */
+.wallpaper-default {
+  background-color: var(--wa-app);
+  background-image: radial-gradient(rgba(17, 27, 33, 0.055) 1.4px, transparent 1.5px),
+    radial-gradient(rgba(17, 27, 33, 0.045) 1.4px, transparent 1.5px);
+  background-size: 90px 90px, 90px 90px;
+  background-position: 0 0, 45px 45px;
+}
+.dark .wallpaper-default {
+  background-color: var(--wa-app);
+  background-image: radial-gradient(rgba(233, 237, 239, 0.05) 1.4px, transparent 1.5px),
+    radial-gradient(rgba(233, 237, 239, 0.04) 1.4px, transparent 1.5px);
+  background-position: 0 0, 45px 45px;
+}
+.wallpaper-plain {
+  background: var(--wa-app);
+}
+.wallpaper-beige {
+  background: #f5ecde;
+}
+.dark .wallpaper-beige {
+  background: #2d2418;
+}
+.wallpaper-mesh {
+  background: linear-gradient(135deg, #dceee5 0%, #e8f0d8 45%, #d3e5ef 100%);
+}
+.dark .wallpaper-mesh {
+  background: linear-gradient(135deg, #10231c 0%, #152517 45%, #10202b 100%);
+}
+.wallpaper-forest {
+  background: linear-gradient(160deg, #cfe3cd 0%, #a9c9a4 100%);
+}
+.dark .wallpaper-forest {
+  background: linear-gradient(160deg, #12281a 0%, #0d1f14 100%);
+}
+.wallpaper-night {
+  background: linear-gradient(180deg, #1d2a44 0%, #131b2e 100%);
+}
+.dark .wallpaper-night {
+  background: linear-gradient(180deg, #131b2e 0%, #0b1220 100%);
+}
+.wallpaper-dusk {
+  background: linear-gradient(160deg, #e8d5e0 0%, #d5c2e0 50%, #c2c9e0 100%);
+}
+.dark .wallpaper-dusk {
+  background: linear-gradient(160deg, #2a1f2e 0%, #1f1f33 100%);
+}
+.wallpaper-sky {
+  background: linear-gradient(180deg, #d7e9f7 0%, #c4ddf0 100%);
+}
+.dark .wallpaper-sky {
+  background: linear-gradient(180deg, #12212e 0%, #0d1a26 100%);
+}
+
+/* --------------------------- font-size scale ----------------------------- */
+.font-size-small {
+  font-size: 13.5px;
+}
+.font-size-medium {
+  font-size: 14.7px;
+}
+.font-size-large {
+  font-size: 16.2px;
+}

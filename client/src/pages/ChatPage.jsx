@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { MessageCircle, CircleDashed, Phone, Star, Bell, Settings } from 'lucide-react';
+import { MessageCircle, CircleDashed, Phone, Star, Bell, Settings, Lock } from 'lucide-react';
 import { useChatActions, useChatState } from '../context/ChatContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
@@ -53,13 +53,16 @@ function SectionFallback() {
 function EmptyChat() {
   const { connected } = useSocket();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 border-b-[6px] border-brand bg-panel-2 p-10 text-center">
-      <Logo size={72} />
-      <h2 className="text-3xl font-light">Chatly for Web</h2>
-      <p className="max-w-md text-sm leading-relaxed text-ink-2">
+    <div className="relative flex flex-1 flex-col items-center justify-center gap-5 border-b-[6px] border-brand bg-panel p-10 text-center">
+      <Logo size={110} />
+      <h2 className="text-[32px] font-light tracking-tight">Chatly for Web</h2>
+      <p className="max-w-md text-[14px] leading-relaxed text-ink-2">
         Send and receive messages, photos, voice notes and documents in real time. Make voice and video calls and share status updates that disappear after 24 hours.
       </p>
-      <p className="mt-6 text-xs text-ink-2">{connected ? '🟢 Connected' : '🟠 Connecting to server…'}</p>
+      <p className="flex items-center gap-1.5 text-[13px] text-ink-2">
+        <Lock size={13} /> Your personal messages are encrypted end-to-end
+      </p>
+      <p className="absolute bottom-6 text-xs text-ink-2">{connected ? '🟢 Connected' : '🟠 Connecting to server…'}</p>
     </div>
   );
 }
